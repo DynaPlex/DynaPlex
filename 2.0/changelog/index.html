@@ -355,6 +355,34 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#202" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.0.2
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2.0.2">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#exact-solver-several-decisions-per-period" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exact solver: several decisions per period
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#201" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2233,6 +2261,34 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#202" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.0.2
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2.0.2">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#exact-solver-several-decisions-per-period" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exact solver: several decisions per period
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#201" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2817,6 +2873,16 @@
 
 <h1 id="whats-new">What's new<a class="headerlink" href="#whats-new" title="Permanent link">&para;</a></h1>
 <p>Changes per release, newest first. Breaking changes are marked <strong>breaking</strong>.</p>
+<h2 id="202">2.0.2<a class="headerlink" href="#202" title="Permanent link">&para;</a></h2>
+<h3 id="exact-solver-several-decisions-per-period">Exact solver: several decisions per period<a class="headerlink" href="#exact-solver-several-decisions-per-period" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Under an infinite horizon, <code>ExactSolver</code> no longer requires every transition
+  from one decision to the next to take exactly one period: a decision may lead
+  straight to another decision, and an event or an action may take several
+  periods. See <a href="../training/exact-solver/#several-decisions-per-period">Several decisions per period</a>.
+  Models with one decision per period give the same numbers as before.</li>
+<li>A policy that never lets time advance raises <code>ZeroTimeLoopError</code>.</li>
+</ul>
 <h2 id="201">2.0.1<a class="headerlink" href="#201" title="Permanent link">&para;</a></h2>
 <h3 id="random-streams-per-action-in-resource_allocation">Random streams per action in <code>resource_allocation</code><a class="headerlink" href="#random-streams-per-action-in-resource_allocation" title="Permanent link">&para;</a></h3>
 <ul>

@@ -761,6 +761,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#several-decisions-per-period" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Several decisions per period
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#a-finite-horizon-model-the-airplane" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1760,6 +1771,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#several-decisions-per-period" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Several decisions per period
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#a-finite-horizon-model-the-airplane" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1905,7 +1927,9 @@ estimates — computed exactly. Which number depends on the model's
   increments is below <code>epsilon</code> (default <code>1e-6</code>). <code>res.values</code> is the <strong>bias</strong>
   (relative value) per state; <code>res.get_bias_function()</code> wraps it as a callable
   <code>state -&gt; float</code> for plain Python states (the best state has bias 0; a
-  larger bias means a worse state to be in).</li>
+  larger bias means a worse state to be in). A period is one unit of
+  <code>time_elapsed</code>; the decisions and events in it can be laid out freely, see
+  <a href="#several-decisions-per-period">Several decisions per period</a>.</li>
 <li><strong>Finite horizon</strong> (<code>HorizonType.FINITE</code>): <code>res.cost</code> is the <strong>expected
   total cost</strong> of an episode, from <code>get_initial_state</code> until the state becomes
   <code>FINAL</code>, converged until the largest value increment is below <code>epsilon</code>.
@@ -1926,6 +1950,18 @@ improvement (modified policy iteration, <code>m</code> evaluation sweeps per imp
 until no state changes its action. <code>solve(warm_start=policy)</code> starts from a
 policy's actions instead of the lowest valid action in every state; a good
 warm start saves improvement rounds but does not change the optimum.</p>
+<h2 id="several-decisions-per-period">Several decisions per period<a class="headerlink" href="#several-decisions-per-period" title="Permanent link">&para;</a></h2>
+<p>Under an infinite horizon the cost is per period, and a period is one unit of
+<code>time_elapsed</code>. A transition from one decision to the next does not have to
+take exactly one period: a decision may lead straight to another decision (an
+order built up unit by unit, until an action that ends the sequence), and an
+event or an action may take several periods, also at random. Nothing has to be
+declared. The solver reports expected cost divided by expected time, the same
+cost per period the comparer estimates. Such models are solved by plain policy
+iteration (<code>m</code> is not used) and take more sweeps than a model with one decision
+per period.</p>
+<p>The one condition is that time advances, see
+<a href="#what-the-solver-needs-from-the-model">What the solver needs from the model</a>.</p>
 <h2 id="a-finite-horizon-model-the-airplane">A finite-horizon model: the airplane<a class="headerlink" href="#a-finite-horizon-model-the-airplane" title="Permanent link">&para;</a></h2>
 <p>The <a href="../../tutorials/airplane-mdp/">airplane MDP</a> sells the seats of one flight
 over a fixed number of days and ends when the days run out — a finite horizon.
@@ -1977,8 +2013,17 @@ three conditions on top:</p>
   a policy that never stops has no finite total cost; the solver then reports
   non-convergence (or, when the cycle costs nothing, converges to a
   meaningless answer). How <code>time_elapsed</code> advances is irrelevant under a
-  finite horizon; under an infinite horizon every decision-to-decision
-  transition must advance it by exactly one period.</li>
+  finite horizon.</li>
+<li><strong>Time that advances (infinite horizon).</strong> A policy that stays for ever in
+  decisions that take no time has no cost per period. <code>evaluate</code> on such a
+  policy, or <code>solve</code> starting from one, raises
+  <code>dynaplex.exactsolver.ZeroTimeLoopError</code> (a <code>RuntimeError</code>). <code>solve</code> starts
+  from the lowest valid action in every state, so pass a <code>warm_start</code> that
+  ends the sequence. A model may contain such a loop as long as every lap
+  costs something: the loop is then never optimal. A loop that costs nothing
+  or earns something per lap leaves the cost per period undefined; when
+  <code>solve</code> runs into one it raises the same error and names the model as the
+  cause.</li>
 <li><strong>Discrete, enumerable events.</strong> Every draw in the event step must be a
   discrete one the solver can enumerate — <code>.sample</code> on a <code>DiscreteDist</code>,
   <code>AliasSampler</code> or <code>CdfSampler</code>, a one-shot <code>DiscreteDist.&lt;family&gt;_sample</code>,
@@ -2136,10 +2181,10 @@ single-threaded and keeps the tables in memory; four million states is the
 default guardrail.</p>
 <h2 id="options">Options<a class="headerlink" href="#options" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">dp</span><span class="o">.</span><span class="n">ExactSolver</span><span class="p">(</span><span class="n">mdp</span><span class="p">,</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>               <span class="n">epsilon</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">,</span>                <span class="c1"># convergence: span of the value increments</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>               <span class="n">epsilon</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">,</span>                <span class="c1"># convergence tolerance on the cost</span>
 <a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>               <span class="n">max_states</span><span class="o">=</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">22</span><span class="p">,</span>          <span class="c1"># discovery guardrail</span>
 <a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>               <span class="n">max_event_branches</span><span class="o">=</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">20</span><span class="p">,</span>  <span class="c1"># successors of one (state, action)</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>               <span class="n">m</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>                        <span class="c1"># evaluation sweeps per improvement</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>               <span class="n">m</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>                        <span class="c1"># evaluation sweeps per improvement (one decision per period)</span>
 <a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>               <span class="n">path</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">,</span>                 <span class="c1"># "auto" | "perfect" | "table"</span>
 <a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>               <span class="n">checks</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>                <span class="c1"># True: run the model in checked mode</span>
 <a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>               <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>               <span class="c1"># print the discovery and each result</span>

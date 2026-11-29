@@ -2049,10 +2049,15 @@ Everything on this page is imported from the top-level <code>dynaplex</code> pac
 
         <p>Discover the MDP's reachable decision states and prepare to solve.</p>
 <p>epsilon: convergence on the span of the value increments (INFINITE:
-average cost) or on max|increment| (FINITE: total cost).
+average cost; with transitions that do not all take one period, on
+the error bound of the cost per period, and an improvement step in
+which no state gains more than epsilon ends the solve) or on
+max|increment| (FINITE: total cost).
 max_states / max_event_branches: guardrails on the state count and on
 the leaves of one (state, action). workers: v1 is single-threaded (0).
-m: evaluation sweeps per improvement (modified policy iteration).
+m: evaluation sweeps per improvement (modified policy iteration; not
+used when transitions do not all take one period: each policy is then
+evaluated to convergence).
 path: the state identity, "auto" (the perfect mixed-radix code when one
 shape fits, else the row table), "perfect" (demand it) or "table".
 checks: the engines' checks mode (default FAST: the model is the
@@ -2125,7 +2130,10 @@ user's, validated elsewhere; pass True to debug a model).</p>
 
         <p>The optimal cost and policy, from <code>warm_start</code> (a compiled policy) or
 from the lowest valid action in every state. Finite horizon: the warm
-start must reach FINAL w.p. 1 (as must every policy of the MDP).</p>
+start must reach FINAL w.p. 1 (as must every policy of the MDP).
+Infinite horizon with decisions that take no time: the start must let
+time advance (<code>ZeroTimeLoopError</code> otherwise); when the lowest valid
+action does not, pass a <code>warm_start</code> that does.</p>
 
 
     </div>
