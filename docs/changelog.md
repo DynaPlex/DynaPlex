@@ -2,6 +2,17 @@
 
 Changes per release, newest first. Breaking changes are marked **breaking**.
 
+## 2.0.2
+
+### Exact solver: several decisions per period
+
+- Under an infinite horizon, `ExactSolver` no longer requires every transition
+  from one decision to the next to take exactly one period: a decision may lead
+  straight to another decision, and an event or an action may take several
+  periods. See [Several decisions per period](training/exact-solver.md#several-decisions-per-period).
+  Models with one decision per period give the same numbers as before.
+- A policy that never lets time advance raises `ZeroTimeLoopError`.
+
 ## 2.0.1
 
 ### Random streams per action in `resource_allocation`

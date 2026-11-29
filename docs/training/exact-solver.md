@@ -68,7 +68,9 @@ estimates — computed exactly. Which number depends on the model's
   increments is below `epsilon` (default `1e-6`). `res.values` is the **bias**
   (relative value) per state; `res.get_bias_function()` wraps it as a callable
   `state -> float` for plain Python states (the best state has bias 0; a
-  larger bias means a worse state to be in).
+  larger bias means a worse state to be in). A period is one unit of
+  `time_elapsed`; the decisions and events in it can be laid out freely, see
+  [Several decisions per period](#several-decisions-per-period).
 - **Finite horizon** (`HorizonType.FINITE`): `res.cost` is the **expected
   total cost** of an episode, from `get_initial_state` until the state becomes
   `FINAL`, converged until the largest value increment is below `epsilon`.
@@ -89,6 +91,21 @@ improvement (modified policy iteration, `m` evaluation sweeps per improvement)
 until no state changes its action. `solve(warm_start=policy)` starts from a
 policy's actions instead of the lowest valid action in every state; a good
 warm start saves improvement rounds but does not change the optimum.
+
+## Several decisions per period
+
+Under an infinite horizon the cost is per period, and a period is one unit of
+`time_elapsed`. A transition from one decision to the next does not have to
+take exactly one period: a decision may lead straight to another decision (an
+order built up unit by unit, until an action that ends the sequence), and an
+event or an action may take several periods, also at random. Nothing has to be
+declared. The solver reports expected cost divided by expected time, the same
+cost per period the comparer estimates. Such models are solved by plain policy
+iteration (`m` is not used) and take more sweeps than a model with one decision
+per period.
+
+The one condition is that time advances, see
+[What the solver needs from the model](#what-the-solver-needs-from-the-model).
 
 ## A finite-horizon model: the airplane
 
@@ -148,8 +165,17 @@ three conditions on top:
   a policy that never stops has no finite total cost; the solver then reports
   non-convergence (or, when the cycle costs nothing, converges to a
   meaningless answer). How `time_elapsed` advances is irrelevant under a
-  finite horizon; under an infinite horizon every decision-to-decision
-  transition must advance it by exactly one period.
+  finite horizon.
+- **Time that advances (infinite horizon).** A policy that stays for ever in
+  decisions that take no time has no cost per period. `evaluate` on such a
+  policy, or `solve` starting from one, raises
+  `dynaplex.exactsolver.ZeroTimeLoopError` (a `RuntimeError`). `solve` starts
+  from the lowest valid action in every state, so pass a `warm_start` that
+  ends the sequence. A model may contain such a loop as long as every lap
+  costs something: the loop is then never optimal. A loop that costs nothing
+  or earns something per lap leaves the cost per period undefined; when
+  `solve` runs into one it raises the same error and names the model as the
+  cause.
 - **Discrete, enumerable events.** Every draw in the event step must be a
   discrete one the solver can enumerate — `.sample` on a `DiscreteDist`,
   `AliasSampler` or `CdfSampler`, a one-shot `DiscreteDist.<family>_sample`,
@@ -305,10 +331,10 @@ default guardrail.
 
 ```python
 dp.ExactSolver(mdp,
-               epsilon=1e-6,                # convergence: span of the value increments
+               epsilon=1e-6,                # convergence tolerance on the cost
                max_states=1 << 22,          # discovery guardrail
                max_event_branches=1 << 20,  # successors of one (state, action)
-               m=10,                        # evaluation sweeps per improvement
+               m=10,                        # evaluation sweeps per improvement (one decision per period)
                path="auto",                 # "auto" | "perfect" | "table"
                checks=False,                # True: run the model in checked mode
                verbose=False)               # print the discovery and each result
