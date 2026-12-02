@@ -6,7 +6,11 @@
     vector of scalar features per state. Richer, structured observations
     (multi-field bundles, and object-token representations for
     attention / pointer-network policies) already exist in the package but are
-    still evolving and are intentionally not documented here yet.
+    still evolving and are intentionally not documented here yet. Working
+    examples of them are in
+    [example-nn-architectures](https://github.com/DynaPlex/example-nn-architectures):
+    one model with three featurizers, for a flat network, a graph network and
+    an attention network over tokens.
 
 A **featurizer** defines the numeric state representation fed to a neural
 network — the encoding of a state that an [`NNAgent`](../reference/api/training.md),
