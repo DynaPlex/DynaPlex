@@ -21,14 +21,15 @@ state through a single `GlobalStateWriter`:
 
 ```python
 from dataclasses import dataclass
+from typing import Final
 from dynaplex import Featurizer, featurizer, GlobalStateWriter
 
 
 @featurizer
 @dataclass(slots=True)
 class AirplaneFeaturizer(Featurizer):
-    mdp: AirplaneMDP
-    v: GlobalStateWriter
+    mdp: Final[AirplaneMDP]
+    v: Final[GlobalStateWriter]
 
     def write_features(self, state: State) -> None:
         # Must be valid DynaML. Each append adds one scalar to the flat vector,
@@ -46,7 +47,9 @@ The essentials:
   `type[Featurizer]`) and see the methods the decorator adds — the same
   pattern as `TrajectoryContext` and `@trajectory_context`.
 - Declare an `mdp` field (the MDP this representation is for) and one **writer**
-  field. For the flat featurizer that writer is a `GlobalStateWriter`.
+  field. For the flat featurizer that writer is a `GlobalStateWriter`. Both are
+  declared `Final[...]`: they are set once, when the featurizer is bound, and a
+  featurizer that leaves `Final` out is refused with a `TypeError` that says so.
 - `write_features(self, state)` fills one row by `append`-ing scalars in a fixed
   order. Its body must be valid DynaML — the same restricted subset used for the
   MDP's own methods (see the
