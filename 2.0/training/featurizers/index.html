@@ -1765,7 +1765,11 @@ change. This page documents only the <strong>flat featurizer</strong> — a sing
 vector of scalar features per state. Richer, structured observations
 (multi-field bundles, and object-token representations for
 attention / pointer-network policies) already exist in the package but are
-still evolving and are intentionally not documented here yet.</p>
+still evolving and are intentionally not documented here yet. Working
+examples of them are in
+<a href="https://github.com/DynaPlex/example-nn-architectures">example-nn-architectures</a>:
+one model with three featurizers, for a flat network, a graph network and
+an attention network over tokens.</p>
 </div>
 <p>A <strong>featurizer</strong> defines the numeric state representation fed to a neural
 network — the encoding of a state that an <a href="../../reference/api/training/"><code>NNAgent</code></a>,
